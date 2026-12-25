@@ -2,29 +2,59 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14131a" />
   <title>vtuber3d — app</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <style>
-    html, body { margin: 0; background: rgba(0, 0, 0, 0); color: #eee; font: 12px monospace; overflow: hidden; }
-    canvas#c { position: fixed; inset: 0; width: 100vw; height: 100vh; }
-    #video { position: fixed; right: 8px; bottom: 8px; width: 240px; transform: scaleX(-1); opacity: .8; }
-    #panel { position: fixed; left: 8px; top: 8px; max-height: 95vh; overflow: auto; background: #000a; padding: 6px; }
+    html, body { margin: 0; background: rgba(0, 0, 0, 0); color: #eee; font: 12px monospace; overflow: hidden; overscroll-behavior: none; }
+    canvas#c { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
+    #video { position: fixed; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); width: 240px; transform: scaleX(-1); opacity: .8; }
+    #panel { position: fixed; left: 8px; top: 8px; max-height: 95vh; max-height: 95dvh; overflow: auto; background: #000a; padding: 6px; }
     .row { display: flex; gap: 6px; align-items: center; }
     .bar { height: 8px; background: #65A94F; }
     #ui { position: fixed; right: 8px; top: 8px; background: #000a; padding: 6px; }
     button { font: inherit; padding: 6px 8px; margin: 2px; }
-    body.obs #video, body.obs #panel, body.obs #ui { display: none; }
+    body.obs #video, body.obs #panel, body.obs #ui, body.obs #toggle { display: none; }
+    #toggle { display: none; }
+    .file-btn { display: none; }
+
+    /* Celular / tela estreita: controles embaixo, tocáveis, painel recolhível */
+    @media (max-width: 640px) {
+      html, body { font-size: 14px; }
+      #video { width: 104px; right: 8px; bottom: auto; top: calc(8px + env(safe-area-inset-top)); border-radius: 8px; }
+      #panel { display: none; left: 8px; right: 8px; top: calc(8px + env(safe-area-inset-top)); max-height: 55dvh; border-radius: 10px; font-size: 12px; }
+      body.show-panel #panel { display: block; }
+      #toggle {
+        display: block; position: fixed; left: 8px; top: calc(8px + env(safe-area-inset-top)); z-index: 3;
+        min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #000a; color: #eee;
+      }
+      #ui {
+        left: 8px; right: 8px; top: auto; bottom: calc(8px + env(safe-area-inset-bottom));
+        border-radius: 12px; padding: 10px;
+      }
+      #ui .hint { display: none; }
+      #ui .acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      button { min-height: 44px; margin: 0; border-radius: 8px; }
+      #file { display: none; }
+      .file-btn {
+        display: flex; align-items: center; justify-content: center; min-height: 44px;
+        margin: 6px 0; border-radius: 8px; background: #8b45e0; color: #fff; font-weight: 700; cursor: pointer;
+      }
+    }
   </style>
 </head>
 <body>
   <canvas id="c"></canvas>
   <video id="video" autoplay playsinline muted></video>
+  <button id="toggle" aria-label="Mostrar ou esconder painel de depuração">☰</button>
   <div id="panel"></div>
   <div id="ui">
     <a href="/" style="color:#c9a8ff">← sobre o projeto</a><br />
+    <label class="file-btn" for="file">Escolher modelo .vrm / .glb</label>
     <input type="file" id="file" accept=".vrm,.glb" />
-    <div>Escolha ou arraste um arquivo .vrm / .glb aqui</div>
-    <div>
+    <div class="hint">Escolha ou arraste um arquivo .vrm / .glb aqui</div>
+    <div class="acts">
       <button data-k="c">Calibrar (C)</button>
       <button data-k="m">Espelho (M)</button>
       <button data-k="g">Fundo (G)</button>
@@ -32,12 +62,13 @@
       <button data-k="k">Crânio (K)</button>
       <button data-k="h">Mãos (H)</button>
     </div>
-    <div>Roda do mouse / pinça = zoom</div>
+    <div class="hint">Roda do mouse / pinça = zoom</div>
   </div>
   <!-- Fase 1 (só rastreamento): troque para /src/main_phase1.js -->
   <script type="module" src="/src/main.js"></script>
   <script>
     document.querySelectorAll("button[data-k]").forEach((b) => b.addEventListener("click", () => window.dispatchEvent(new KeyboardEvent("keydown", { key: b.dataset.k }))));
+    document.getElementById("toggle").addEventListener("click", () => document.body.classList.toggle("show-panel"));
   </script>
 </body>
 </html>
