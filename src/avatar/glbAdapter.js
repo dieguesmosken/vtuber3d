@@ -22,6 +22,7 @@ export class GlbAdapter {
   }
   setExpressions(map) {
     for (const m of this.meshes) {
+      m.morphTargetInfluences.fill(0); // sem rosto detectado, volta ao neutro
       for (const [name, v] of Object.entries(map)) {
         const i = m.morphTargetDictionary[name];
         if (i !== undefined) m.morphTargetInfluences[i] = v;

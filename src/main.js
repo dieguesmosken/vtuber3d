@@ -5,7 +5,6 @@ import { matrixToEuler } from './tracking/headPose.js';
 import { createScene, setBackground } from './render/scene.js';
 import { loadAvatar } from './avatar/loadAvatar.js';
 import { DebugSkull } from './avatar/debugSkull.js';
-import { TeyoAvatar } from './avatar/teyoAvatar.js';
 import { mirrorBlend, arkitToVrmPresets, gazeFromBlend } from './avatar/mapping.js';
 import { DEFAULTS } from './config/defaults.js';
 import { createDebugPanel } from './ui/debugPanel.js';
@@ -34,11 +33,21 @@ let calib = { head: { yaw: 0, pitch: 0, roll: 0 }, neutral: {} };
 const headF = { yaw: new OneEuro(cfg.headFilter), pitch: new OneEuro(cfg.headFilter), roll: new OneEuro(cfg.headFilter) };
 const blendF = {};
 
+async function builtinModelUrl(url) {
+  if (url !== 'teyo' && url !== 'boru') return url;
+  const b64 = await (await fetch(`/models/${url}.glb.b64`)).text();
+  const bin = atob(b64.replace(/\s/g, ''));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
+}
+
 async function setAvatar(url, key) {
   if (avatar) { scene.remove(avatar.root); avatar.dispose(); }
+  // Personagens embutidos: Teyo é o demo padrão, Boru é a opção B. Os GLB ficam
+  // em public/models/*.glb.b64 (base64) porque o envio ao GitHub aqui é só texto;
+  // decodifica no navegador e carrega como arquivo local.
   avatar = url === 'skull' ? new DebugSkull(cfg)
-    : url === 'teyo' ? new TeyoAvatar(cfg)
-      : await loadAvatar(url, cfg);
+    : await loadAvatar(await builtinModelUrl(url), cfg);
   scene.add(avatar.root);
   modelKey = key;
   calib = JSON.parse(localStorage.getItem('vtuber3d:calib:' + key) ?? 'null') ?? calib;
@@ -67,6 +76,7 @@ addEventListener('keydown', (ev) => {
   if (ev.key === 'm') cfg.mirror = !cfg.mirror;
   if (ev.key === 'k') { clearSavedModel(); setAvatar('skull', 'skull'); }
   if (ev.key === 't') { clearSavedModel(); setAvatar('teyo', 'teyo'); }
+  if (ev.key === 'b') { clearSavedModel(); setAvatar('boru', 'boru'); }
   if (ev.key === 'h') { handsOn = !handsOn; if (!handsOn) { hands = []; gestures = []; } }                  // volta ao crânio de teste
   if (ev.key === 'g') { cfg.background = cfg.background === 'transparent' ? '#00ff00' : 'transparent'; setBackground(renderer, cfg.background); }
   localStorage.setItem('vtuber3d:cfg', JSON.stringify({ mirror: cfg.mirror, background: cfg.background, hands: handsOn }));
@@ -86,11 +96,15 @@ addEventListener('keydown', (ev) => {
     await setAvatar('teyo', 'teyo');
   }
 }
-await startCamera(video);
-const landmarker = await createFaceLandmarker();
 let handLm = null;
 createHandLandmarker().then((h) => { handLm = h; }).catch((e) => console.warn('Mãos indisponíveis', e));
-createTrackingLoop(video, landmarker, (data, ms) => {
+// Câmera/rastreamento em segundo plano: sem webcam (ou permissão negada) o
+// personagem continua aparecendo em pose neutra, em vez de tela vazia.
+(async () => {
+  try {
+    await startCamera(video);
+    const landmarker = await createFaceLandmarker();
+    createTrackingLoop(video, landmarker, (data, ms) => {
   if (data.found) { latest = data; lastSeen = performance.now(); }
   panel(data, ms, gestures.length ? `| mãos: ${gestures.join(', ')}` : '');
 }, {
@@ -101,7 +115,11 @@ createTrackingLoop(video, landmarker, (data, ms) => {
     hands = parseHands(res);
     gestures = hands.map((h) => classifyGesture(h.lm));
   },
-});
+    });
+  } catch (e) {
+    console.warn('Webcam/rastreamento indisponível; mostrando o personagem em pose neutra.', e);
+  }
+})();
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
