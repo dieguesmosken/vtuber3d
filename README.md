@@ -16,7 +16,7 @@
 - **Traga o seu modelo:** escolha ou arraste o arquivo. O último modelo fica salvo no navegador (IndexedDB), útil para a Browser Source do OBS.
 - Saída para OBS: fundo transparente (`?mode=obs`) ou verde para chroma key.
 - Privado: o vídeo da webcam e o seu modelo **não são enviados a nenhum servidor**.
-- Dois personagens embutidos para testar sem nenhum arquivo: o **Teyo (demo)**, um lobo cartoon simples com heterocromia, e um **crânio em wireframe** para validar sinais e lados.
+- Personagens embutidos para testar sem nenhum arquivo: o **Teyo** (demo padrão, lobo cinza de tufo roxo e heterocromia), o **Boru** (lobo branco de moletom preto) e um **crânio em wireframe** para validar sinais e lados. Sem webcam, o personagem aparece em pose neutra.
 
 ## Usar agora (sem instalar)
 
@@ -32,7 +32,8 @@
 | Calibrar (`C`) | Grava a pose e a expressão neutras do rosto atual |
 | Espelho (`M`) | Troca esquerda/direita (modo espelho) |
 | Fundo (`G`) | Alterna entre transparente e verde (`#00ff00`) |
-| Teyo (`T`) | Carrega o personagem de demonstração e esquece o modelo salvo |
+| Teyo (`T`) | Carrega o Teyo (demo) e esquece o modelo salvo |
+| Boru (`B`) | Carrega o Boru e esquece o modelo salvo |
 | Crânio (`K`) | Carrega o crânio de teste e esquece o modelo salvo |
 | Mãos (`H`) | Liga/desliga o rastreamento das mãos |
 | Roda do mouse / pinça | Zoom do enquadramento |
@@ -43,7 +44,7 @@
 |---|---|---|
 | `mode=obs` | `/app/?mode=obs` | Esconde painel e botões (para o OBS) |
 | `bg` | `?bg=00ff00` ou `?bg=transparent` | Cor de fundo |
-| `model` | `?model=https://exemplo.com/avatar.vrm` | Carrega um modelo por URL (precisa permitir CORS). Também aceita `teyo` e `skull` |
+| `model` | `?model=https://exemplo.com/avatar.vrm` | Carrega um modelo por URL (precisa permitir CORS). Também aceita `teyo`, `boru` e `skull` |
 
 ## Usar no OBS
 
